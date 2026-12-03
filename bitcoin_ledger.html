@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Bitcoin Ledger</title>
+<style>
+:root{color-scheme:dark;--bg:#090e1b;--panel:#111a2d;--panel2:#17233a;--line:#263550;--muted:#91a0b9;--text:#f3f6fc;--green:#35d39a;--red:#ff6f7d;--gold:#f6b94a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 500px at 80% -10%,#1d3155 0%,transparent 60%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1050px;margin:auto;padding:22px 16px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:11px}.coin{width:42px;height:42px;border-radius:14px;background:#f7931a;color:#1a1207;display:grid;place-items:center;font-size:25px;font-weight:900}.brand h1{font-size:19px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.live{font-size:12px;color:var(--green);display:flex;align-items:center;gap:6px}.dot{width:7px;height:7px;background:currentColor;border-radius:50%}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card,.panel{background:linear-gradient(145deg,rgba(23,35,58,.97),rgba(15,24,41,.97));border:1px solid var(--line);border-radius:18px;padding:17px;min-width:0}.metric-label{font-size:12px;color:var(--muted);margin-bottom:9px}.metric{font-size:clamp(19px,3vw,27px);font-weight:750;letter-spacing:-.7px;overflow-wrap:anywhere}.sub{font-size:12px;color:var(--muted);margin-top:6px}.positive{color:var(--green)}.negative{color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1.15fr;gap:14px;margin-top:14px}.section-title{font-size:16px;margin:0 0 14px}.field{margin-bottom:12px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}input,select{width:100%;border:1px solid #31425f;background:#0b1425;color:var(--text);padding:12px;border-radius:11px;font:inherit;outline:none}input:focus,select:focus{border-color:#f6a623;box-shadow:0 0 0 3px #f6a62322}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:11px;padding:12px 15px;background:#f7931a;color:#1c1408;font-weight:800;font-size:14px;cursor:pointer}.btn:active{transform:scale(.99)}.btn.secondary{background:#24334e;color:var(--text);border:1px solid #344765}.btn.danger{background:#3a202b;color:#ffb0b7;border:1px solid #63313d}.btn.full{width:100%}.hint{font-size:11px;color:var(--muted);margin-top:9px}.error{color:#ff9ba5;font-size:12px;margin-top:8px;min-height:17px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:610px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #263550;font-size:12px;white-space:nowrap}th{color:var(--muted);font-weight:600}td strong{font-size:13px}.right{text-align:right}.empty{text-align:center;color:var(--muted);padding:26px 8px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.toolbar .section-title{margin:0}.small{font-size:11px;color:var(--muted)}.foot{margin-top:16px;color:var(--muted);font-size:11px;text-align:center}.pill{padding:5px 8px;border-radius:20px;background:#263550;color:#c7d3e7;font-size:11px}.chartbox{height:130px;margin-top:8px}.chartbox svg{width:100%;height:100%;overflow:visible}.notice{border:1px solid #604b2b;background:#2a2114;color:#e9c98c;border-radius:12px;padding:11px 13px;font-size:12px;margin-top:14px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.top{align-items:flex-start}.card{padding:14px}.metric{font-size:21px}}
+@media(max-width:370px){main{padding:16px 11px}.row{grid-template-columns:1fr}.grid{gap:8px}.metric{font-size:18px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+ <div class="brand"><div class="coin">₿</div><div><h1>Bitcoin Ledger</h1><p>Your personal BTC investment tracker</p></div></div>
+ <div class="live" id="liveStatus"><span class="dot"></span><span>Connecting…</span></div>
+</header>
+<section class="grid">
+ <div class="card"><div class="metric-label">Total invested</div><div class="metric" id="invested">₹0</div><div class="sub" id="entryCount">0 purchases</div></div>
+ <div class="card"><div class="metric-label">Portfolio value</div><div class="metric" id="value">₹0</div><div class="sub" id="btcHolding">0 BTC held</div></div>
+ <div class="card"><div class="metric-label">Profit / loss</div><div class="metric" id="pnl">₹0</div><div class="sub" id="pnlPercent">0.00%</div></div>
+ <div class="card"><div class="metric-label">Bitcoin price</div><div class="metric" id="btcPrice">Loading…</div><div class="sub">Live estimate · INR</div></div>
+</section>
+<div class="two">
+ <section class="panel">
+  <h2 class="section-title">＋ Add a purchase</h2>
+  <form id="purchaseForm">
+   <div class="field"><label for="date">Purchase date</label><input id="date" type="date" required></div>
+   <div class="field"><label for="amount">Amount invested (INR)</label><input id="amount" type="number" min="1" step="0.01" placeholder="e.g. 5000" required></div>
+   <div class="field"><label for="buyPrice">BTC price on that date (₹ per BTC)</label><input id="buyPrice" type="number" min="1" step="0.01" placeholder="Fetching historical price…"></div>
+   <button class="btn full" type="submit">Save purchase</button>
+   <div class="error" id="formError"></div>
+   <p class="hint">Leave the BTC price blank to try fetching a historical daily price automatically. You can also enter the exact price from your exchange statement.</p>
+  </form>
+ </section>
+ <section class="panel">
+  <div class="toolbar"><h2 class="section-title">Portfolio overview</h2><span class="pill">INR</span></div>
+  <div class="metric-label">Your total Bitcoin</div><div class="metric" id="btcTotal">0.00000000 BTC</div>
+  <div class="sub" id="avgCost">Average purchase price: —</div>
+  <div class="chartbox" id="chart"><div class="empty">Add purchases to see your portfolio breakdown.</div></div>
+  <div class="sub" id="updatedAt">Prices update automatically when available.</div>
+ </section>
+</div>
+<section class="panel" style="margin-top:14px">
+ <div class="toolbar"><h2 class="section-title">Purchase history</h2><button class="btn secondary" id="exportBtn" type="button">Export CSV</button></div>
+ <div class="table-wrap"><table><thead><tr><th>Date</th><th class="right">Invested</th><th class="right">Buy price / BTC</th><th class="right">BTC received</th><th class="right">Current value</th><th class="right">P/L</th><th></th></tr></thead><tbody id="history"><tr><td colspan="7" class="empty">No purchases yet. Add your first Bitcoin purchase above.</td></tr></tbody></table></div>
+ <p class="hint">Your entries are stored on this device in this browser. Export a CSV backup occasionally. Clearing browser data or switching devices may remove access to locally stored entries.</p>
+</section>
+<div class="notice">Price data is indicative, not an exchange execution quote. Historical daily prices are approximate; use your actual filled price for the most accurate profit/loss. Network/API availability may vary.</div>
+<div class="foot">Bitcoin Ledger · Personal tracking only · Not investment advice</div>
+</main>
+<script>
+const KEY='bitcoin-ledger-v1';
+let purchases=JSON.parse(localStorage.getItem(KEY)||'[]');
+let livePrice=null, lastUpdated=null;
+const $=id=>document.getElementById(id);
+const money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const num=n=>(Number(n)||0).toLocaleString('en-IN',{maximumFractionDigits:8});
+const dateToday=new Date().toLocaleDateString('en-CA');
+$('date').value=dateToday;
+function save(){localStorage.setItem(KEY,JSON.stringify(purchases));render()}
+function render(){
+ const total=purchases.reduce((s,p)=>s+p.amount,0), btc=purchases.reduce((s,p)=>s+p.btc,0);
+ const value=livePrice===null?null:btc*livePrice, pnl=value===null?null:value-total, pct=total&&pnl!==null?pnl/total*100:0;
+ $('invested').textContent=money(total);$('entryCount').textContent=purchases.length+' purchase'+(purchases.length===1?'':'s');
+ $('value').textContent=value===null?'—':money(value);$('btcHolding').textContent=num(btc)+' BTC held';
+ $('pnl').textContent=pnl===null?'—':(pnl>=0?'+':'')+money(pnl);$('pnl').className='metric '+(pnl===null?'':pnl>=0?'positive':'negative');
+ $('pnlPercent').textContent=pnl===null?'Waiting for live price':(pct>=0?'+':'')+pct.toFixed(2)+'%';$('pnlPercent').className='sub '+(pnl===null?'':pnl>=0?'positive':'negative');
+ $('btcPrice').textContent=livePrice===null?'Unavailable':money(livePrice);
+ $('btcTotal').textContent=num(btc)+' BTC';$('avgCost').textContent=btc?'Average purchase price: '+money(total/btc)+' / BTC':'Average purchase price: —';
+ $('updatedAt').textContent=lastUpdated?'Last price update: '+lastUpdated.toLocaleTimeString():'Prices update automatically when available.';
+ const body=$('history');
+ if(!purchases.length){body.innerHTML='<tr><td colspan="7" class="empty">No purchases yet. Add your first Bitcoin purchase above.</td></tr>'}
+ else {body.innerHTML=purchases.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(p=>{
+ const val=livePrice===null?null:p.btc*livePrice, gain=val===null?null:val-p.amount;
+ return `<tr><td>${p.date}</td><td class="right">${money(p.amount)}</td><td class="right">${money(p.price)}</td><td class="right">${num(p.btc)}</td><td class="right">${val===null?'—':money(val)}</td><td class="right ${gain===null?'':gain>=0?'positive':'negative'}">${gain===null?'—':(gain>=0?'+':'')+money(gain)}</td><td class="right"><button class="btn danger" style="padding:6px 9px;font-size:11px" data-delete="${p.id}">Delete</button></td></tr>`}).join('')}
+ document.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>{if(confirm('Delete this purchase entry?')){purchases=purchases.filter(p=>p.id!==b.dataset.delete);save()}}));
+ drawChart(total,value);
+}
+function drawChart(total,value){
+ const el=$('chart');if(!purchases.length){el.innerHTML='<div class="empty">Add purchases to see your portfolio breakdown.</div>';return}
+ const invested=Math.max(total,1),current=value===null?total:value,max=Math.max(invested,current,1),w=500,h=112;
+ const a=h-((invested/max)*h),b=h-((current/max)*h);
+ el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Invested amount compared with current portfolio value"><line x1="0" y1="${h-1}" x2="${w}" y2="${h-1}" stroke="#344765"/><rect x="90" y="${a}" width="105" height="${h-a}" rx="7" fill="#7386a5"/><rect x="300" y="${b}" width="105" height="${h-b}" rx="7" fill="${current>=invested?'#35d39a':'#ff6f7d'}"/><text x="142" y="${Math.max(12,a-7)}" fill="#c7d3e7" font-size="12" text-anchor="middle">Invested</text><text x="352" y="${Math.max(12,b-7)}" fill="#c7d3e7" font-size="12" text-anchor="middle">Current</text></svg>`;
+}
+async function fetchLive(){
+ const status=$('liveStatus');
+ try{
+  // CoinGecko's public simple-price endpoint; fallback to CoinPaprika USD quote + INR FX.
+  let r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=inr',{cache:'no-store'});
+  if(r.ok){let j=await r.json();if(j.bitcoin?.inr>0)livePrice=j.bitcoin.inr;else throw Error('No price')}
+  else throw Error('CoinGecko unavailable');
+  status.innerHTML='<span class="dot"></span><span>Live price connected</span>';lastUpdated=new Date();render();
+ }catch(e){
+  try{
+   const [a,b]=await Promise.all([fetch('https://api.coinpaprika.com/v1/tickers/btc-bitcoin'),fetch('https://open.er-api.com/v6/latest/USD')]);
+   if(!a.ok||!b.ok)throw Error('Fallback unavailable');const coin=await a.json(),fx=await b.json();
+   livePrice=coin.quotes.USD.price*fx.rates.INR;lastUpdated=new Date();
+   status.innerHTML='<span class="dot"></span><span>Price via fallback</span>';render();
+  }catch(err){status.innerHTML='<span class="dot" style="background:#ff6f7d"></span><span>Price unavailable</span>';render()}
+ }
+}
+async function fetchHistorical(date){
+ // Free CoinPaprika daily historical ticker endpoint (up to one year of daily history).
+ const url=`https://api.coinpaprika.com/v1/tickers/btc-bitcoin/historical?start=${date}&interval=1d&quote=USD`;
+ const r=await fetch(url);if(!r.ok)throw Error('Historical price service unavailable');
+ const arr=await r.json();if(!arr.length)throw Error('No historical price found for this date');
+ const item=arr.find(x=>(x.timestamp||'').slice(0,10)===date)||arr[0];
+ const usd=Number(item.price);if(!usd)throw Error('No historical price found for this date');
+ const fxr=await fetch('https://open.er-api.com/v6/latest/USD');if(!fxr.ok)throw Error('INR conversion unavailable');
+ const fx=await fxr.json();if(!fx.rates?.INR)throw Error('INR conversion unavailable');
+ return usd*fx.rates.INR;
+}
+$('purchaseForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('formError').textContent='';
+ const date=$('date').value,amount=Number($('amount').value),manual=Number($('buyPrice').value);
+ if(!date||!Number.isFinite(amount)||amount<=0){$('formError').textContent='Enter a valid date and investment amount.';return}
+ if(date>dateToday){$('formError').textContent='Purchase date cannot be in the future.';return}
+ let price=manual;
+ if(!price){
+  $('formError').textContent='Fetching historical BTC price…';
+  try{price=await fetchHistorical(date)}catch(err){$('formError').textContent='Could not fetch historical price. Please enter the BTC price manually.';return}
+ }
+ if(!Number.isFinite(price)||price<=0){$('formError').textContent='Enter a valid BTC purchase price.';return}
+ purchases.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),date,amount,price,btc:amount/price});
+ save();$('amount').value='';$('buyPrice').value='';$('formError').textContent='Purchase saved successfully.';$('date').value=dateToday;
+});
+$('exportBtn').addEventListener('click',()=>{
+ const rows=[['Date','Invested INR','Buy price INR per BTC','BTC received'],...purchases.map(p=>[p.date,p.amount,p.price,p.btc])];
+ const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');
+ const blob=new Blob([csv],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='bitcoin-investments.csv';a.click();URL.revokeObjectURL(url);
+});
+render();fetchLive();setInterval(fetchLive,60000);
+</script>
+</body>
+</html>

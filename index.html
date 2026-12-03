@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b16">
+<title>Bitcoin Ledger</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="coin">₿</span><b>Bitcoin Ledger</b></div>
+  <div class="live"><span id="livePrice">₹ —</span><small id="liveMeta">Loading price…</small></div>
+</header>
+<div id="banner" class="banner" hidden></div>
+
+<main>
+  <section id="tab-dash" class="tab">
+    <div class="hero card">
+      <small>Current portfolio value</small>
+      <h1 id="sValue">₹0</h1>
+      <div id="sPL" class="pl">₹0 (0.00%)</div>
+    </div>
+    <div class="grid">
+      <div class="card"><small>Total invested</small><b id="sInv">₹0</b></div>
+      <div class="card"><small>Bitcoin owned</small><b id="sQty">0 BTC</b></div>
+      <div class="card"><small>Average buy price</small><b id="sAvg">—</b></div>
+      <div class="card"><small>Current BTC price</small><b id="sPrice">—</b></div>
+    </div>
+    <div class="charts">
+      <div class="card"><h3>Portfolio value vs invested</h3><canvas id="c1"></canvas></div>
+      <div class="card"><h3>Overall profit / loss</h3><canvas id="c4"></canvas></div>
+      <div class="card"><h3>Investment history</h3><canvas id="c2"></canvas></div>
+      <div class="card"><h3>Performance of each purchase</h3><canvas id="c3"></canvas></div>
+    </div>
+    <p id="chartNote" class="note" hidden>Charts need an internet connection the first time you open the app.</p>
+  </section>
+
+  <section id="tab-hist" class="tab" hidden>
+    <h2>Investment history</h2>
+    <div id="empty" class="card empty">No purchases yet. Tap + to add your first Bitcoin purchase.</div>
+    <div class="tablewrap"><table id="tbl" hidden>
+      <thead><tr><th>Date</th><th>Invested</th><th>Price on day*</th><th>BTC received</th><th>Value now</th><th>Profit / loss</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <p class="note">* Prices are estimated daily historical prices (00:00 UTC), not the price you actually got on an exchange. Fees and slippage are not included.</p>
+  </section>
+
+  <section id="tab-data" class="tab" hidden>
+    <h2>Your data</h2>
+    <div class="card">
+      <p class="note">Your records are saved only in this browser on this device. They do not sync to other phones or computers, and clearing browser data will delete them. Export a backup regularly.</p>
+      <div class="btns">
+        <button id="bCsv" class="btn">Export CSV</button>
+        <button id="bJson" class="btn">Backup (JSON)</button>
+        <button id="bRestore" class="btn">Restore backup</button>
+        <input id="fileIn" type="file" accept="application/json,.json" hidden>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button id="fab" class="fab" aria-label="Add purchase">+</button>
+
+<nav class="nav">
+  <button data-tab="dash" class="on">Dashboard</button>
+  <button data-tab="hist">History</button>
+  <button data-tab="data">Data</button>
+</nav>
+
+<dialog id="dlg">
+  <form id="form" method="dialog" novalidate>
+    <h2 id="dlgTitle">Add purchase</h2>
+    <label>Purchase date<input id="fDate" type="date" required></label>
+    <label>Amount invested (₹)<input id="fAmt" type="number" inputmode="decimal" min="1" step="any" placeholder="10000" required></label>
+    <label>Bitcoin price on that day (₹)
+      <input id="fPrice" type="number" inputmode="decimal" min="1" step="any" readonly placeholder="Fetched automatically">
+    </label>
+    <div id="fStatus" class="status">Pick a date to fetch the price.</div>
+    <div id="fQty" class="qty"></div>
+    <button type="button" id="fRetry" class="link" hidden>Try again</button>
+    <button type="button" id="fManual" class="link" hidden>Enter the price manually</button>
+    <div class="btns">
+      <button type="button" id="fCancel" class="btn">Cancel</button>
+      <button type="submit" id="fSave" class="btn primary" disabled>Save purchase</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
